@@ -1,0 +1,15 @@
+# LIMÓN · Pedidos a domicilio
+
+App web para pedir a domicilio. El pedido llega por WhatsApp.
+
+## Cambiar precios, productos o número
+Edite `menu.js`. Use `p: null` para mostrar "Consultar precio".
+Las fotos están en la carpeta `img/`.
+
+## Publicar con GitHub Pages
+Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
+
+## Pendiente de confirmar
+- Precio de la sandía preparada y de la bebida azul
+- Nombres de los productos y tamaños de esquites
+- Costo de envío y horario

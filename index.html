@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b8f38">
+<title>LIMÓN · Pedidos a domicilio</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f7f2;color:#151515;padding-bottom:90px}
+header{background:#fff;text-align:center;padding:16px;border-bottom:4px solid #33cc33}
+header img{width:220px;max-width:70%}
+header p{color:#0b8f38;font-weight:700;margin-top:6px}
+nav{position:sticky;top:0;background:#f4f7f2;display:flex;gap:8px;padding:10px;overflow:auto;z-index:2}
+button{font:inherit;border:0;border-radius:99px;padding:10px 16px;background:#0b8f38;color:#fff;font-weight:700;cursor:pointer}
+nav button{background:#fff;color:#0b8f38;border:2px solid #0b8f38}nav button.on{background:#0b8f38;color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 12px;max-width:900px;margin:auto}
+article{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+article img{width:100%;aspect-ratio:1;object-fit:cover}
+article div{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+h3{font-size:15px}small{color:#666}b.p{color:#0b8f38;font-size:18px;margin-top:auto}
+#bar{position:fixed;left:12px;right:12px;bottom:12px;padding:16px;z-index:3;box-shadow:0 4px 14px #0004}
+dialog{width:min(480px,96vw);max-height:92vh;border:0;border-radius:16px;padding:16px;margin:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.row span:first-child{flex:1}.row button{padding:4px 12px}
+input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #bbb;border-radius:10px;margin-top:8px}
+.full{width:100%;margin-top:10px}.alt{background:#eee;color:#151515}
+</style></head><body>
+<header><img src="img/logo.jpg" alt="LIMÓN"><p>Pedidos a domicilio 🛵</p></header>
+<nav id="nav"></nav><main id="menu"></main>
+<button id="bar" hidden></button>
+<dialog id="dlg">
+ <h2>Su pedido</h2><div id="items"></div>
+ <form id="f">
+  <input name="nombre" placeholder="Nombre" required>
+  <input name="tel" type="tel" placeholder="Teléfono" required>
+  <textarea name="dir" placeholder="Dirección y punto de referencia" required></textarea>
+  <button type="button" class="full alt" id="gps">📍 Agregar mi ubicación</button>
+  <select name="pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta (confirmar)</option></select>
+  <input name="nota" placeholder="Notas: sin chile, vuelto para Q100…">
+  <button class="full">Enviar pedido por WhatsApp</button>
+  <button type="button" class="full alt" onclick="dlg.close()">Seguir viendo</button>
+ </form>
+</dialog>
+<script src="menu.js"></script>
+<script>
+const $=id=>document.getElementById(id), dlg=$("dlg"), form=$("f");
+let cart={}, cat="Todo", gps="";
+try{cart=JSON.parse(localStorage.getItem("limon"))||{}}catch(e){}
+for(const n in cart) if(!MENU.some(m=>m.n===n)) delete cart[n];
+const price=m=>m.p===null?"Consultar precio":"Q"+m.p;
+function add(i,q){const n=MENU[i].n;cart[n]=(cart[n]||0)+q;if(cart[n]<1)delete cart[n];draw()}
+const lines=()=>MENU.map((m,i)=>({m,i,q:cart[m.n]})).filter(x=>x.q);
+const total=()=>lines().reduce((s,x)=>s+(x.m.p||0)*x.q,0);
+const pending=()=>lines().some(x=>x.m.p===null)?" + productos por cotizar":"";
+function draw(){
+ $("nav").innerHTML=["Todo",...new Set(MENU.map(m=>m.c))].map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';draw()">${c}</button>`).join("");
+ $("menu").innerHTML=MENU.map((m,i)=>cat!=="Todo"&&m.c!==cat?"":`<article><img src="img/${m.f}.jpg" alt="${m.n}" loading="lazy"><div><h3>${m.n}</h3><small>${m.d}</small><b class="p">${price(m)}</b><button onclick="add(${i},1)">Agregar${cart[m.n]?" ("+cart[m.n]+")":""}</button></div></article>`).join("");
+ const count=lines().reduce((s,x)=>s+x.q,0);
+ $("bar").hidden=!count;$("bar").textContent=`🛒 Ver pedido (${count}) · Q${total()}`;
+ $("items").innerHTML=lines().map(x=>`<div class="row"><span>${x.m.n}<br><small>${price(x.m)}</small></span><button type="button" onclick="add(${x.i},-1)">−</button><b>${x.q}</b><button type="button" onclick="add(${x.i},1)">+</button></div>`).join("")+`<div class="row"><b>Total: Q${total()}${pending()}</b></div><small>El costo de envío se confirma por WhatsApp.</small>`;
+ if(!count&&dlg.open)dlg.close();
+ try{localStorage.setItem("limon",JSON.stringify(cart))}catch(e){}
+}
+$("bar").onclick=()=>dlg.showModal();
+$("gps").onclick=e=>{const b=e.target,fail=()=>b.textContent="No se pudo; escriba la dirección";
+ if(!navigator.geolocation)return fail();
+ b.textContent="Buscando…";
+ navigator.geolocation.getCurrentPosition(p=>{gps=`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;b.textContent="✅ Ubicación agregada"},fail,{timeout:10000})};
+form.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form));
+ const t=[`*Pedido ${NEGOCIO.nombre}*`,...lines().map(x=>`${x.q} x ${x.m.n} — ${x.m.p===null?"cotizar":"Q"+x.m.p*x.q}`),
+ `*Total: Q${total()}${pending()}* (sin envío)`,"",`Nombre: ${d.nombre}`,`Teléfono: ${d.tel}`,`Dirección: ${d.dir}`,gps&&`Ubicación: ${gps}`,`Pago: ${d.pago}`,d.nota&&`Notas: ${d.nota}`].filter(x=>x!==""?x:true).join("\n");
+ location.href=`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`};
+draw();
+</script></body></html>
