@@ -13,4 +13,4 @@ Settings → Pages → Deploy from a branch → `main` / `(root)` → Save.
 ## Pendiente de confirmar
 - Precio de la sandía preparada y de la bebida azul
 - Nombres de los productos y tamaños de esquites
-- Costo de envío y horario
+- Costo de envío y zonas de cobertura
