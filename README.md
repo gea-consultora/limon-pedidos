@@ -4,6 +4,7 @@ App web para pedir a domicilio. El pedido llega por WhatsApp.
 
 ## Cambiar precios, productos o número
 Edite `menu.js`. Use `p: null` para mostrar "Consultar precio".
+Los textos de políticas y "Nosotros" están en `paginas.js`.
 Las fotos están en la carpeta `img/`.
 
 ## Publicar con GitHub Pages

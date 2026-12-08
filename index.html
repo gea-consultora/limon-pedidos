@@ -24,10 +24,17 @@ dialog{width:min(480px,96vw);max-height:92vh;border:0;border-radius:16px;padding
 .row span:first-child{flex:1}.row button{padding:4px 12px}
 input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #bbb;border-radius:10px;margin-top:8px}
 .full{width:100%;margin-top:10px}.alt{background:#eee;color:#151515}
+header{position:relative}#mbtn{position:absolute;left:10px;top:10px;padding:6px 14px;font-size:22px}
+#side button{display:block;width:100%;margin-top:8px;text-align:left}
+#page h3{margin:14px 0 4px}#page p,#page li{line-height:1.5;margin-top:6px}#page ul{padding-left:18px}
+.draft{background:#fff4c2;border-radius:8px;padding:8px;font-size:13px}
+body.big{zoom:1.15}
 </style></head><body>
-<header><img src="img/logo.jpg" alt="LIMÓN"><p>Pedidos a domicilio 🛵</p></header>
+<header><button id="mbtn" aria-label="Menú">☰</button><img src="img/logo.jpg" alt="LIMÓN"><p>Pedidos a domicilio 🛵</p></header>
 <nav id="nav"></nav><main id="menu"></main>
 <button id="bar" hidden></button>
+<dialog id="side"><h2>Menú</h2><div id="links"></div><button class="full alt" onclick="side.close()">Cerrar</button></dialog>
+<dialog id="info"><div id="page"></div><button class="full alt" onclick="info.close()">Cerrar</button></dialog>
 <dialog id="dlg">
  <h2>Su pedido</h2><div id="items"></div>
  <form id="f">
@@ -42,6 +49,7 @@ input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #bbb
  </form>
 </dialog>
 <script src="menu.js"></script>
+<script src="paginas.js"></script>
 <script>
 const $=id=>document.getElementById(id), dlg=$("dlg"), form=$("f");
 let cart={}, cat="Todo", gps="";
@@ -70,5 +78,33 @@ form.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(for
  const t=[`*Pedido ${NEGOCIO.nombre}*`,...lines().map(x=>`${x.q} x ${x.m.n} — ${x.m.p===null?"cotizar":"Q"+x.m.p*x.q}`),
  `*Total: Q${total()}${pending()}* (sin envío)`,"",`Nombre: ${d.nombre}`,`Teléfono: ${d.tel}`,`Dirección: ${d.dir}`,gps&&`Ubicación: ${gps}`,`Pago: ${d.pago}`,d.nota&&`Notas: ${d.nota}`].filter(x=>x!==""?x:true).join("\n");
  location.href=`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`};
+// Menú lateral, páginas y configuración (guardada solo en este teléfono)
+const side=$("side"), info=$("info");
+const FIELDS=["nombre","tel","dir","pago"];
+let conf={};
+try{conf=JSON.parse(localStorage.getItem("limon-conf"))||{}}catch(e){}
+function applyConf(){document.body.classList.toggle("big",!!conf.big);for(const k of FIELDS) if(conf[k]) form.elements[k].value=conf[k]}
+function show(title){
+ side.close();
+ if(title!=="Configuración"){$("page").innerHTML=`<h2>${title}</h2>${PAGINAS[title]}`}
+ else{
+  $("page").innerHTML=`<h2>Configuración</h2><p>Guarde sus datos para no escribirlos en cada pedido.</p><form id="cf">
+  <input name="nombre" placeholder="Nombre"><input name="tel" type="tel" placeholder="Teléfono"><textarea name="dir" placeholder="Dirección y punto de referencia"></textarea>
+  <select name="pago">${form.elements.pago.innerHTML}</select>
+  <p><label><input type="checkbox" name="big" style="width:auto"> Letra grande</label></p>
+  <button class="full">Guardar</button><button type="button" class="full alt" id="wipe">Borrar mis datos</button></form><p id="ok"></p>`;
+  const cf=$("cf");
+  for(const k of FIELDS) if(conf[k]) cf.elements[k].value=conf[k];
+  cf.elements.big.checked=!!conf.big;
+  cf.onsubmit=e=>{e.preventDefault();conf=Object.fromEntries(new FormData(cf));applyConf();
+   try{localStorage.setItem("limon-conf",JSON.stringify(conf));$("ok").textContent="✅ Guardado"}catch(x){$("ok").textContent="No se pudo guardar en este navegador"}};
+  $("wipe").onclick=()=>{conf={};cart={};gps="";try{localStorage.removeItem("limon-conf");localStorage.removeItem("limon")}catch(x){}
+   form.reset();cf.reset();$("gps").textContent="📍 Agregar mi ubicación";applyConf();draw();$("ok").textContent="Datos borrados"};
+ }
+ info.showModal();info.scrollTop=0;
+}
+$("links").innerHTML=[...Object.keys(PAGINAS),"Configuración"].map(t=>`<button onclick="show('${t}')">${t}</button>`).join("");
+$("mbtn").onclick=()=>side.showModal();
+applyConf();
 draw();
 </script></body></html>
