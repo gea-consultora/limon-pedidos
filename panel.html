@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Demo · Panel de control LIMÓN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:#f1f5f7;color:#16222c;padding-bottom:30px}
+header{background:#0f4560;color:#fff;padding:12px}header small{opacity:.85}
+.aviso{background:#fff4c2;padding:8px 12px;font-size:13px}
+nav{position:sticky;top:0;display:flex;gap:6px;overflow:auto;padding:8px;background:#f1f5f7}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 12px;background:#0f4560;color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+.alt{background:#dde6ec;color:#16222c}nav button{background:#fff;color:#0f4560}nav button.on{background:#0f4560;color:#fff}
+main{max-width:760px;margin:auto;padding:0 10px}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.low{border-left:6px solid #d93025}
+.tag{background:#dde6ec;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+input,select{font:inherit;padding:8px;border:1px solid #aab8c2;border-radius:8px}input[type=number]{width:90px}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi b{font-size:22px;display:block;color:#0f4560}h3{margin:6px 0}
+li{margin-left:18px;line-height:1.6}
+</style></head><body>
+<header><h2>Panel de control · LIMÓN</h2><small>Demostración por GEA Consultora</small></header>
+<div class="aviso">Datos de ejemplo. Las cantidades y recetas son ficticias y se guardan solo en este navegador.</div>
+<nav id="nav"></nav><main id="main"></main>
+<script src="menu.js"></script><script src="demo.js"></script>
+<script>
+const TABS=["Pedidos","Inventario","Caja","Clientes","Menú"], FLUJO=["Nuevo","En preparación","En camino","Entregado"];
+let S=leer(), tab="Pedidos", msg="";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const total=o=>o.items.reduce((s,i)=>s+i.p*i.q,0);
+const num=n=>Math.round(n*100)/100;
+const bajos=()=>Object.keys(INSUMOS_BASE).filter(k=>S.stock[k]<=INSUMOS_BASE[k][3]);
+const consumo=o=>{const c={};for(const i of o.items)for(const k in RECETAS[i.n]||{})c[k]=num((c[k]||0)+RECETAS[i.n][k]*i.q);return c};
+const cotizar=o=>o.items.some(i=>!i.p)?" + por cotizar":"";
+// Los insumos se descuentan una sola vez, al pasar a preparación
+function descontar(o){
+ const c=consumo(o), falta=Object.keys(c).filter(k=>S.stock[k]<c[k]);
+ if(falta.length){msg="No hay suficiente: "+falta.map(k=>INSUMOS_BASE[k][0]).join(", ");return false}
+ for(const k in c)S.stock[k]=num(S.stock[k]-c[k]);
+ return true;
+}
+function avanzar(id){const o=S.pedidos.find(x=>x.id===id);
+ if(o.estado==="Nuevo"&&!descontar(o))return fin();
+ o.estado=FLUJO[FLUJO.indexOf(o.estado)+1];fin()}
+function cancelar(id){S.pedidos.find(x=>x.id===id).estado="Cancelado";fin()}
+function mostrador(){const m=MENU[$("pm").value];
+ const o={id:S.next,nombre:"Mostrador",tel:"",dir:"",estado:"Entregado",fecha:Date.now(),items:[{n:m.n,q:1,p:precio(m)||0}]};
+ if(descontar(o)){S.pedidos.push(o);S.next++;msg="Venta registrada: "+m.n}fin()}
+function mover(k,signo){const q=Number($("q-"+k).value);if(!(q>0)){msg="Escriba una cantidad";return fin()}
+ if(signo<0){const r=Math.min(q,S.stock[k]);S.stock[k]=num(S.stock[k]-r);S.merma.push({k,q:r});msg="Merma registrada"}
+ else{S.stock[k]=num(S.stock[k]+q);msg="Compra registrada"}fin()}
+const precio=m=>S.menu[m.n]&&S.menu[m.n].p!==undefined?S.menu[m.n].p:m.p;
+function cambiar(i,campo,v){const m=MENU[i];S.menu[m.n]=S.menu[m.n]||{};
+ if(campo==="p"){if(v===""||!(Number(v)>=0))return fin();S.menu[m.n].p=Number(v)}else S.menu[m.n].off=!S.menu[m.n].off;msg="Menú actualizado";fin()}
+function reiniciar(){S=nuevoEstado();msg="Demostración reiniciada";fin()}
+function fin(){guardar(S);draw()}
+const VISTAS={
+Pedidos:()=>`<div class="card row"><span>Pruebe un pedido como cliente</span><a class="btn" href="index.html?demo=1">Abrir app (demo)</a></div>`+
+ [...S.pedidos].reverse().map(o=>`<div class="card"><div class="row"><b>#${o.id} · ${esc(o.nombre)}</b><span class="tag">${o.estado}</span></div>
+ <ul>${o.items.map(i=>`<li>${i.q} × ${esc(i.n)}</li>`).join("")}</ul><b>Q${total(o)}${cotizar(o)}</b>
+ ${FLUJO.indexOf(o.estado)>=0&&o.estado!=="Entregado"?`<div class="acc"><button onclick="avanzar(${o.id})">Pasar a: ${FLUJO[FLUJO.indexOf(o.estado)+1]}</button>${o.estado==="Nuevo"?`<button class="alt" onclick="cancelar(${o.id})">Cancelar</button>`:""}</div>`:""}</div>`).join(""),
+Inventario:()=>(bajos().length?`<div class="card low"><b>Existencias bajas:</b> ${bajos().map(k=>INSUMOS_BASE[k][0]).join(", ")}</div>`:"")+
+ Object.entries(INSUMOS_BASE).map(([k,[n,u,,min]])=>`<div class="card ${S.stock[k]<=min?"low":""}"><div class="row"><b>${n}</b><span>${num(S.stock[k])} ${u} <small>(mín. ${min})</small></span></div>
+ <div class="acc"><input type="number" min="0" step="any" id="q-${k}" placeholder="Cant."><button onclick="mover('${k}',1)">+ Compra</button><button class="alt" onclick="mover('${k}',-1)">− Merma</button></div></div>`).join(""),
+Caja:()=>{const hoy=new Date().toDateString(), v=S.pedidos.filter(o=>o.estado==="Entregado"&&new Date(o.fecha).toDateString()===hoy), top={}, uso={}, m={};
+ v.forEach(o=>o.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
+ S.pedidos.filter(o=>!["Nuevo","Cancelado"].includes(o.estado)&&new Date(o.fecha).toDateString()===hoy).forEach(o=>{const c=consumo(o);for(const k in c)uso[k]=num((uso[k]||0)+c[k])});
+ S.merma.forEach(x=>m[x.k]=num((m[x.k]||0)+x.q));
+ const lista=(obj,f)=>Object.keys(obj).length?"<ul>"+Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(f).join("")+"</ul>":"<p>Sin registros.</p>";
+ return `<div class="card"><h3>Venta de mostrador</h3><div class="acc"><select id="pm">${MENU.map((x,i)=>`<option value="${i}">${x.n}</option>`).join("")}</select><button onclick="mostrador()">Registrar 1</button></div></div>
+ <div class="kpi"><div class="card">Vendido hoy<b>Q${v.reduce((s,o)=>s+total(o),0)}</b></div><div class="card">Pedidos entregados<b>${v.length}</b></div></div>
+ <div class="card"><h3>Más vendidos</h3>${lista(top,([n,q])=>`<li>${esc(n)}: ${q}</li>`)}</div>
+ <div class="card"><h3>Consumo de insumos hoy</h3>${lista(uso,([k,q])=>`<li>${INSUMOS_BASE[k][0]}: ${q} ${INSUMOS_BASE[k][1]}</li>`)}</div>
+ <div class="card"><h3>Merma registrada</h3>${lista(m,([k,q])=>`<li>${INSUMOS_BASE[k][0]}: ${q} ${INSUMOS_BASE[k][1]}</li>`)}</div>`},
+Clientes:()=>{const c={};S.pedidos.filter(o=>o.tel&&o.estado==="Entregado").forEach(o=>{const x=c[o.tel]=c[o.tel]||{n:o.nombre,k:0,q:0};x.k++;x.q+=total(o)});
+ return `<div class="card">Club de clientes: 1 sello por pedido entregado, premio al llegar a 10.</div>`+(Object.entries(c).map(([t,x])=>`<div class="card"><div class="row"><b>${esc(x.n)}</b><span>${esc(t)}</span></div><p>${"🍋".repeat(x.k%10)||"🎁 ¡Premio!"}</p><small>${x.k} pedido(s) · Q${x.q}</small></div>`).join("")||`<div class="card">Aún no hay pedidos entregados.</div>`)},
+"Menú":()=>MENU.map((m,i)=>{const off=S.menu[m.n]&&S.menu[m.n].off;return `<div class="card"><div class="row"><b>${m.n}</b><span class="tag">${off?"Agotado":"Disponible"}</span></div>
+ <div class="acc">Q <input type="number" min="0" value="${precio(m)??""}" onchange="cambiar(${i},'p',this.value)"><button class="alt" onclick="cambiar(${i},'off')">${off?"Activar":"Marcar agotado"}</button></div></div>`}).join("")+`<div class="card"><button class="alt" onclick="reiniciar()">Reiniciar demostración</button></div>`
+};
+function draw(){
+ $("nav").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" onclick="tab='${t}';msg='';draw()">${t}${t==="Inventario"&&bajos().length?" ⚠️"+bajos().length:""}</button>`).join("");
+ $("main").innerHTML=(msg?`<div class="card"><b>${esc(msg)}</b></div>`:"")+VISTAS[tab]();
+}
+window.addEventListener("pageshow",()=>{S=leer();draw()});
+guardar(S);draw();
+</script></body></html>

@@ -49,11 +49,19 @@ body.big{zoom:1.15}
  </form>
 </dialog>
 <script src="menu.js"></script>
+<script src="demo.js"></script>
+<script>
+// Modo demostración (?demo=1): usa precios del panel y no envía WhatsApp
+const ES_DEMO=new URLSearchParams(location.search).has("demo");
+if(ES_DEMO){const S=leer();for(let i=MENU.length-1;i>=0;i--){const c=S.menu[MENU[i].n];if(!c)continue;if(c.off)MENU.splice(i,1);else if(c.p!==undefined)MENU[i].p=c.p}
+ document.querySelector("header").insertAdjacentHTML("beforeend",'<p class="draft">Modo demostración: el pedido va al panel, no a WhatsApp. <a href="panel.html">Ver panel</a></p>')}
+</script>
 <script src="paginas.js"></script>
 <script>
+const CART_KEY=ES_DEMO?"limon-demo-carrito":"limon", CONF_KEY=ES_DEMO?"limon-demo-conf":"limon-conf";
 const $=id=>document.getElementById(id), dlg=$("dlg"), form=$("f");
 let cart={}, cat="Todo", gps="";
-try{cart=JSON.parse(localStorage.getItem("limon"))||{}}catch(e){}
+try{cart=JSON.parse(localStorage.getItem(CART_KEY))||{}}catch(e){}
 for(const n in cart) if(!MENU.some(m=>m.n===n)) delete cart[n];
 const price=m=>m.p===null?"Consultar precio":"Q"+m.p;
 function add(i,q){const n=MENU[i].n;cart[n]=(cart[n]||0)+q;if(cart[n]<1)delete cart[n];draw()}
@@ -67,7 +75,7 @@ function draw(){
  $("bar").hidden=!count;$("bar").textContent=`🛒 Ver pedido (${count}) · Q${total()}`;
  $("items").innerHTML=lines().map(x=>`<div class="row"><span>${x.m.n}<br><small>${price(x.m)}</small></span><button type="button" onclick="add(${x.i},-1)">−</button><b>${x.q}</b><button type="button" onclick="add(${x.i},1)">+</button></div>`).join("")+`<div class="row"><b>Total: Q${total()}${pending()}</b></div><small>El costo de envío se confirma por WhatsApp.</small>`;
  if(!count&&dlg.open)dlg.close();
- try{localStorage.setItem("limon",JSON.stringify(cart))}catch(e){}
+ try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch(e){}
 }
 $("bar").onclick=()=>dlg.showModal();
 $("gps").onclick=e=>{const b=e.target,fail=()=>b.textContent="No se pudo; escriba la dirección";
@@ -77,12 +85,13 @@ $("gps").onclick=e=>{const b=e.target,fail=()=>b.textContent="No se pudo; escrib
 form.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form));
  const t=[`*Pedido ${NEGOCIO.nombre}*`,...lines().map(x=>`${x.q} x ${x.m.n} — ${x.m.p===null?"cotizar":"Q"+x.m.p*x.q}`),
  `*Total: Q${total()}${pending()}* (sin envío)`,"",`Nombre: ${d.nombre}`,`Teléfono: ${d.tel}`,`Dirección: ${d.dir}`,gps&&`Ubicación: ${gps}`,`Pago: ${d.pago}`,d.nota&&`Notas: ${d.nota}`].filter(x=>x!==""?x:true).join("\n");
+ if(ES_DEMO){const S=leer();S.pedidos.push({id:S.next++,nombre:d.nombre,tel:d.tel,dir:d.dir,estado:"Nuevo",fecha:Date.now(),items:lines().map(x=>({n:x.m.n,q:x.q,p:x.m.p||0}))});guardar(S);cart={};draw();location.href="panel.html";return}
  location.href=`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`};
 // Menú lateral, páginas y configuración (guardada solo en este teléfono)
 const side=$("side"), info=$("info");
 const FIELDS=["nombre","tel","dir","pago"];
 let conf={};
-try{conf=JSON.parse(localStorage.getItem("limon-conf"))||{}}catch(e){}
+try{conf=JSON.parse(localStorage.getItem(CONF_KEY))||{}}catch(e){}
 function applyConf(){document.body.classList.toggle("big",!!conf.big);for(const k of FIELDS) if(conf[k]) form.elements[k].value=conf[k]}
 function show(title){
  side.close();
@@ -97,8 +106,8 @@ function show(title){
   for(const k of FIELDS) if(conf[k]) cf.elements[k].value=conf[k];
   cf.elements.big.checked=!!conf.big;
   cf.onsubmit=e=>{e.preventDefault();conf=Object.fromEntries(new FormData(cf));applyConf();
-   try{localStorage.setItem("limon-conf",JSON.stringify(conf));$("ok").textContent="✅ Guardado"}catch(x){$("ok").textContent="No se pudo guardar en este navegador"}};
-  $("wipe").onclick=()=>{conf={};cart={};gps="";try{localStorage.removeItem("limon-conf");localStorage.removeItem("limon")}catch(x){}
+   try{localStorage.setItem(CONF_KEY,JSON.stringify(conf));$("ok").textContent="✅ Guardado"}catch(x){$("ok").textContent="No se pudo guardar en este navegador"}};
+  $("wipe").onclick=()=>{conf={};cart={};gps="";try{localStorage.removeItem(CONF_KEY);localStorage.removeItem(CART_KEY)}catch(x){}
    form.reset();cf.reset();$("gps").textContent="📍 Agregar mi ubicación";applyConf();draw();$("ok").textContent="Datos borrados"};
  }
  info.showModal();info.scrollTop=0;
