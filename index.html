@@ -1,51 +1,54 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b8f38">
+<meta name="theme-color" content="#0b6b2c">
 <title>LIMÓN · Pedidos a domicilio</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="estilo.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#f4f7f2;color:#151515;padding-bottom:90px}
-header{background:#fff;text-align:center;padding:16px;border-bottom:4px solid #33cc33}
-header img{width:220px;max-width:70%}
-header p{color:#0b8f38;font-weight:700;margin-top:6px}
-nav{position:sticky;top:0;background:#f4f7f2;display:flex;gap:8px;padding:10px;overflow:auto;z-index:2}
-button{font:inherit;border:0;border-radius:99px;padding:10px 16px;background:#0b8f38;color:#fff;font-weight:700;cursor:pointer}
-nav button{background:#fff;color:#0b8f38;border:2px solid #0b8f38}nav button.on{background:#0b8f38;color:#fff}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 12px;max-width:900px;margin:auto}
-article{background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-article img{width:100%;aspect-ratio:1;object-fit:cover}
-article div{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
-h3{font-size:15px}small{color:#666}b.p{color:#0b8f38;font-size:18px;margin-top:auto}
-#bar{position:fixed;left:12px;right:12px;bottom:12px;padding:16px;z-index:3;box-shadow:0 4px 14px #0004}
-dialog{width:min(480px,96vw);max-height:92vh;border:0;border-radius:16px;padding:16px;margin:auto}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
-.row span:first-child{flex:1}.row button{padding:4px 12px}
-input,select,textarea{font:inherit;width:100%;padding:11px;border:1px solid #bbb;border-radius:10px;margin-top:8px}
-.full{width:100%;margin-top:10px}.alt{background:#eee;color:#151515}
-header{position:relative}#mbtn{position:absolute;left:10px;top:10px;padding:6px 14px;font-size:22px}
-#side button{display:block;width:100%;margin-top:8px;text-align:left}
-#page h3{margin:14px 0 4px}#page p,#page li{line-height:1.5;margin-top:6px}#page ul{padding-left:18px}
-.draft{background:#fff4c2;border-radius:8px;padding:8px;font-size:13px}
-body.big{zoom:1.15}
+.portada{position:relative;max-width:900px;margin:12px auto 0;width:calc(100% - 28px);height:210px;border-radius:24px;overflow:hidden;background:var(--hoja)}
+.portada img{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.portada div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;padding:16px;color:#fff;background:linear-gradient(transparent 20%,#061d0ae0)}
+.estado{background:#fff;color:var(--tinta);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.estado::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lima);margin-right:7px}
+.estado.no::before{background:var(--chile)}
+.barra-chips{position:sticky;top:0;z-index:2;background:var(--papel)}
+#menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px 12px;padding:4px 14px;max-width:900px;margin:auto}
+article{display:flex;flex-direction:column;gap:3px}
+.foto{position:relative;margin-bottom:5px}.foto img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px;background:#dfe9d6}
+.mas{position:absolute;right:8px;bottom:8px;width:46px;padding:0;border-radius:50%;background:#fff;color:var(--hoja);font-size:28px;box-shadow:0 3px 10px #0004}
+.paso{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;justify-content:space-between;background:var(--hoja);color:#fff;border-radius:99px;font-weight:800}
+.paso button{background:none;font-size:24px;width:46px;padding:0}
+.precio{color:var(--hoja);font-size:19px}.precio.consulta{font-size:14px;color:var(--gris)}
+#bar{position:fixed;left:14px;right:14px;bottom:14px;margin:auto;max-width:520px;display:flex;justify-content:space-between;min-height:60px;border-radius:18px;z-index:3;box-shadow:0 8px 24px #0b6b2c66}
+.fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.fila img{width:52px;height:52px;border-radius:12px;object-fit:cover}.fila span{flex:1}.fila button{min-height:38px;width:38px;padding:0}
+#links button{width:100%;margin-top:8px;justify-content:flex-start}
+#page h3{margin:16px 0 4px}#page p,#page li{margin-top:7px}#page ul{padding-left:18px}
+.draft{background:#fff4c9;border-radius:10px;padding:9px;font-size:13px}
 </style></head><body>
-<header><button id="mbtn" aria-label="Menú">☰</button><img src="img/logo.jpg" alt="LIMÓN"><p>Pedidos a domicilio 🛵</p><small>Todos los días · 11:00 a 20:30 · Retalhuleu</small></header>
-<nav id="nav"></nav><main id="menu"></main>
+<div class="franja" id="franja">Demostración de GEA Consultora. Los pedidos de este enlace sí llegan al WhatsApp de LIMÓN.</div>
+<header class="cab"><button class="icono" id="mbtn" aria-label="Menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<img src="img/logo.jpg" alt="LIMÓN"><a class="btn icono" href="https://wa.me/50249870255" aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></svg></a></header>
+<section class="portada"><img src="img/flor.jpg" alt="Mango en flor con chile"><div><span class="estado" id="estado"></span><h1>Fruta preparada hasta su puerta</h1></div></section>
+<div class="barra-chips"><nav class="chips" id="nav" aria-label="Categorías"></nav></div><main id="menu"></main>
+<footer class="firma"><small>Todos los días de 11:00 a 20:30, Retalhuleu</small><br><br><small>Demostración desarrollada por</small><img src="img/gea.png" alt="GEA Consultora"></footer>
+<div id="aviso" role="status"></div>
 <button id="bar" hidden></button>
-<dialog id="side"><h2>Menú</h2><div id="links"></div><button class="full alt" onclick="side.close()">Cerrar</button></dialog>
-<dialog id="info"><div id="page"></div><button class="full alt" onclick="info.close()">Cerrar</button></dialog>
+<dialog id="side"><h2>Menú</h2><div id="links"></div><button class="ancho suave" onclick="side.close()">Cerrar</button></dialog>
+<dialog id="info"><div id="page"></div><button class="ancho suave" onclick="info.close()">Cerrar</button></dialog>
 <dialog id="dlg">
  <h2>Su pedido</h2><div id="items"></div>
  <form id="f">
-  <input name="nombre" placeholder="Nombre" required>
-  <input name="tel" type="tel" placeholder="Teléfono" required>
+  <h3 style="margin-top:16px">¿Dónde lo entregamos?</h3>
+  <input name="nombre" placeholder="Nombre" autocomplete="name" required>
+  <input name="tel" type="tel" placeholder="Teléfono" autocomplete="tel" required>
   <textarea name="dir" placeholder="Dirección y punto de referencia" required></textarea>
-  <button type="button" class="full alt" id="gps">📍 Agregar mi ubicación</button>
-  <select name="pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta (confirmar)</option></select>
+  <button type="button" class="ancho suave" id="gps">📍 Agregar mi ubicación</button>
+  <select name="pago" aria-label="Forma de pago"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta (confirmar)</option></select>
   <input name="nota" placeholder="Notas: sin chile, vuelto para Q100…">
-  <button class="full">Enviar pedido por WhatsApp</button>
-  <button type="button" class="full alt" onclick="dlg.close()">Seguir viendo</button>
+  <button class="ancho" id="enviar">Enviar pedido por WhatsApp</button>
+  <button type="button" class="ancho suave" onclick="dlg.close()">Seguir viendo</button>
  </form>
 </dialog>
 <script src="menu.js"></script>
@@ -54,7 +57,8 @@ body.big{zoom:1.15}
 // Modo demostración (?demo=1): usa precios del panel y no envía WhatsApp
 const ES_DEMO=new URLSearchParams(location.search).has("demo");
 if(ES_DEMO){const S=leer();for(let i=MENU.length-1;i>=0;i--){const c=S.menu[MENU[i].n];if(!c)continue;if(c.off)MENU.splice(i,1);else if(c.p!==undefined)MENU[i].p=c.p}
- document.querySelector("header").insertAdjacentHTML("beforeend",'<p class="draft">Modo demostración: el pedido va al panel, no a WhatsApp. <a href="panel.html">Ver panel</a></p>')}
+ document.getElementById("franja").innerHTML='Demostración de GEA Consultora: el pedido va al panel. <a href="panel.html">Ver panel</a>';
+ document.getElementById("enviar").textContent="Enviar pedido de prueba"}
 </script>
 <script src="paginas.js"></script>
 <script>
@@ -64,19 +68,29 @@ let cart={}, cat="Todo", gps="";
 try{cart=JSON.parse(localStorage.getItem(CART_KEY))||{}}catch(e){}
 for(const n in cart) if(!MENU.some(m=>m.n===n)) delete cart[n];
 const price=m=>m.p===null?"Consultar precio":"Q"+m.p;
-function add(i,q){const n=MENU[i].n;cart[n]=(cart[n]||0)+q;if(cart[n]<1)delete cart[n];draw()}
+let tAviso;
+function aviso(t){const a=$("aviso");a.textContent=t;a.classList.add("ver");clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove("ver"),1600)}
+function add(i,q){const n=MENU[i].n, nuevo=!cart[n];cart[n]=(cart[n]||0)+q;if(cart[n]<1)delete cart[n];draw();if(nuevo&&q>0)aviso("Agregado: "+n)}
 const lines=()=>MENU.map((m,i)=>({m,i,q:cart[m.n]})).filter(x=>x.q);
 const total=()=>lines().reduce((s,x)=>s+(x.m.p||0)*x.q,0);
 const pending=()=>lines().some(x=>x.m.p===null)?" + productos por cotizar":"";
 function draw(){
  $("nav").innerHTML=["Todo",...new Set(MENU.map(m=>m.c))].map(c=>`<button class="${c===cat?"on":""}" onclick="cat='${c}';draw()">${c}</button>`).join("");
- $("menu").innerHTML=MENU.map((m,i)=>cat!=="Todo"&&m.c!==cat?"":`<article><img src="img/${m.f}.jpg" alt="${m.n}" loading="lazy"><div><h3>${m.n}</h3><small>${m.d}</small><b class="p">${price(m)}</b><button onclick="add(${i},1)">Agregar${cart[m.n]?" ("+cart[m.n]+")":""}</button></div></article>`).join("");
+ $("menu").innerHTML=MENU.map((m,i)=>cat!=="Todo"&&m.c!==cat?"":`<article><div class="foto"><img src="img/${m.f}.jpg" alt="" loading="lazy">${cart[m.n]
+  ?`<div class="paso"><button onclick="add(${i},-1)" aria-label="Quitar uno de ${m.n}">−</button>${cart[m.n]}<button onclick="add(${i},1)" aria-label="Agregar otro ${m.n}">+</button></div>`
+  :`<button class="mas" onclick="add(${i},1)" aria-label="Agregar ${m.n}">+</button>`}</div>
+  <h3>${m.n}</h3><small>${m.d}</small><b class="precio slab ${m.p===null?"consulta":""}">${price(m)}</b></article>`).join("");
  const count=lines().reduce((s,x)=>s+x.q,0);
- $("bar").hidden=!count;$("bar").textContent=`🛒 Ver pedido (${count}) · Q${total()}`;
- $("items").innerHTML=lines().map(x=>`<div class="row"><span>${x.m.n}<br><small>${price(x.m)}</small></span><button type="button" onclick="add(${x.i},-1)">−</button><b>${x.q}</b><button type="button" onclick="add(${x.i},1)">+</button></div>`).join("")+`<div class="row"><b>Total: Q${total()}${pending()}</b></div><small>El costo de envío se confirma por WhatsApp.</small>`;
+ $("bar").hidden=!count;$("bar").innerHTML=`<span>Ver mi pedido (${count})</span><span class="slab">Q${total()}</span>`;
+ $("items").innerHTML=lines().map(x=>`<div class="fila"><img src="img/${x.m.f}.jpg" alt=""><span>${x.m.n}<br><small>${price(x.m)}</small></span><button type="button" class="suave" onclick="add(${x.i},-1)" aria-label="Quitar uno">−</button><b>${x.q}</b><button type="button" class="suave" onclick="add(${x.i},1)" aria-label="Agregar uno">+</button></div>`).join("")+`<div class="fila"><span><h2>Total Q${total()}</h2><small>${pending()?"Hay productos por cotizar. ":""}El envío se confirma por WhatsApp.</small></span></div>`;
  if(!count&&dlg.open)dlg.close();
  try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch(e){}
 }
+// Abierto o cerrado según la hora de Guatemala
+function horario(){const [h,m]=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Guatemala",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":").map(Number), t=h*60+m;
+ const e=$("estado"), abierto=t>=660&&t<1200;e.classList.toggle("no",!abierto);
+ e.textContent=abierto?"Abierto, cocina hasta las 20:00":"Cocina cerrada, abre a las 11:00"}
+horario();setInterval(horario,60000);
 $("bar").onclick=()=>dlg.showModal();
 $("gps").onclick=e=>{const b=e.target,fail=()=>b.textContent="No se pudo; escriba la dirección";
  if(!navigator.geolocation)return fail();
@@ -101,7 +115,7 @@ function show(title){
   <input name="nombre" placeholder="Nombre"><input name="tel" type="tel" placeholder="Teléfono"><textarea name="dir" placeholder="Dirección y punto de referencia"></textarea>
   <select name="pago">${form.elements.pago.innerHTML}</select>
   <p><label><input type="checkbox" name="big" style="width:auto"> Letra grande</label></p>
-  <button class="full">Guardar</button><button type="button" class="full alt" id="wipe">Borrar mis datos</button></form><p id="ok"></p>`;
+  <button class="ancho">Guardar</button><button type="button" class="ancho suave" id="wipe">Borrar mis datos</button></form><p id="ok"></p>`;
   const cf=$("cf");
   for(const k of FIELDS) if(conf[k]) cf.elements[k].value=conf[k];
   cf.elements.big.checked=!!conf.big;

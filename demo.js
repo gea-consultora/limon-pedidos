@@ -1,8 +1,8 @@
 // DEMOSTRACIÓN: datos de ejemplo guardados solo en este navegador.
 const DEMO_KEY="limon-demo-panel";
 // insumo: [nombre, unidad, existencia, mínimo]
-const INSUMOS_BASE={mango:["Mango","u",60,20],pepino:["Pepino","u",25,10],manzana:["Manzana","u",18,12],mandarina:["Mandarina","u",50,20],
-licha:["Licha","lb",8,3],guayaba:["Guayaba","u",20,8],sandia:["Sandía","u",4,3],elote:["Elote desgranado","porción",30,10],
+const INSUMOS_BASE={mango:["Mango","u",60,20],pepino:["Pepino","u",25,10],manzana:["Manzana","u",11,12],mandarina:["Mandarina","u",50,20],
+licha:["Licha","lb",8,3],guayaba:["Guayaba","u",20,8],sandia:["Sandía","u",3,3],elote:["Elote desgranado","porción",30,10],
 papa:["Papas","lb",15,5],carne:["Carne","lb",6,3],queso:["Queso","porción",40,10],tostitos:["Tostitos verdes","bolsa",12,6],
 sopa:["Sopa instantánea","u",10,5],chile:["Chile y salsas","porción",120,30],bebida:["Base de bebida","porción",25,10],
 envase:["Envase","u",100,30],vaso:["Vaso","u",80,30]};

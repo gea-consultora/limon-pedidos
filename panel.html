@@ -1,83 +1,130 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Demo · Panel de control LIMÓN</title>
+<meta name="theme-color" content="#0b6b2c"><meta name="robots" content="noindex"><title>Mi LIMÓN · Panel (demostración)</title>
+<link rel="stylesheet" href="estilo.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:#f1f5f7;color:#16222c;padding-bottom:30px}
-header{background:#0f4560;color:#fff;padding:12px}header small{opacity:.85}
-.aviso{background:#fff4c2;padding:8px 12px;font-size:13px}
-nav{position:sticky;top:0;display:flex;gap:6px;overflow:auto;padding:8px;background:#f1f5f7}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 12px;background:#0f4560;color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
-.alt{background:#dde6ec;color:#16222c}nav button{background:#fff;color:#0f4560}nav button.on{background:#0f4560;color:#fff}
-main{max-width:760px;margin:auto;padding:0 10px}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.acc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.low{border-left:6px solid #d93025}
-.tag{background:#dde6ec;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
-input,select{font:inherit;padding:8px;border:1px solid #aab8c2;border-radius:8px}input[type=number]{width:90px}
-.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi b{font-size:22px;display:block;color:#0f4560}h3{margin:6px 0}
-li{margin-left:18px;line-height:1.6}
+main{max-width:720px;margin:auto;padding:0 14px}
+.saludo{padding:18px 14px 4px;max-width:720px;margin:auto}.saludo p{color:var(--gris);text-transform:none}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:15px;margin-top:12px}
+.hoy{background:var(--hoja);color:#fff;border:0;position:relative;overflow:hidden}.hoy b{display:block;font-size:48px;line-height:1.1}
+.hoy>svg{position:absolute;right:-34px;top:-24px;width:160px;height:160px;color:var(--lima);stroke-width:.9;opacity:.8}
+.datos{display:flex;gap:22px;margin-top:10px}.datos strong{display:block;font-size:21px}
+.alerta{background:#fde7e2;border-color:#f6c4b8}.alerta button{background:var(--chile)}
+.entre{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2.titulo{margin:22px 0 0}
+.venta{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:10px}
+.venta button{flex-direction:column;justify-content:flex-start;gap:5px;padding:6px;background:#fff;color:var(--tinta);border:1px solid var(--linea);font-size:12.5px;line-height:1.2}
+.venta img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.medidor{height:10px;border-radius:9px;background:#e9efe3;overflow:hidden;margin:8px 0}.medidor i{display:block;height:100%;background:var(--lima);border-radius:9px}
+.baja .medidor i{background:var(--chile)}.baja{border-color:#f0a999}
+.etq{border-radius:99px;padding:3px 11px;font-size:12.5px;font-weight:700;background:#e6f1dc;color:var(--hoja);white-space:nowrap}
+.etq.n{background:var(--mango);color:var(--tinta)}.etq.b{background:#fde7e2;color:var(--chile)}
+.prod{display:flex;align-items:center;gap:10px;margin-top:10px}.prod img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.ruta{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0 4px;font-size:11px;color:var(--gris);text-align:center}
+.ruta span::before{content:"";display:block;height:6px;border-radius:6px;background:#e1ead8;margin-bottom:4px}
+.ruta span.si{color:var(--hoja);font-weight:700}.ruta span.si::before{background:var(--lima)}
+.sellos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.sellos i{aspect-ratio:1;border-radius:50%;border:2px dashed #cbd9bf;display:grid;place-items:center}
+.sellos i.si{border:0;background:var(--lima);color:#fff}.sellos svg{width:80%;height:80%;stroke-width:1.4}
+.acc{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.acc button{flex:1}.acc input{width:90px;margin:0}
+.interruptor{min-height:38px;font-size:13px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--linea);padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{position:relative;flex-direction:column;gap:2px;background:none;color:var(--gris);padding:4px 0;font-size:11.5px}
+.tabs button.on{color:var(--hoja)}.tabs button.on svg{background:#dcf0cf;border-radius:99px;width:52px;height:30px;padding:3px 14px}
+.tabs svg{width:52px;height:30px;padding:3px 14px}
+.tabs em{position:absolute;top:0;right:12%;background:var(--chile);color:#fff;border-radius:99px;min-width:19px;font-style:normal;font-size:11px;line-height:19px}
+.chips{padding:12px 0 0}
 </style></head><body>
-<header><h2>Panel de control · LIMÓN</h2><small>Demostración por GEA Consultora</small></header>
-<div class="aviso">Datos de ejemplo. Las cantidades y recetas son ficticias y se guardan solo en este navegador.</div>
-<nav id="nav"></nav><main id="main"></main>
+<div class="franja">Demostración de GEA Consultora con datos de ejemplo</div>
+<header class="cab"><img src="img/logo.jpg" alt="LIMÓN"><a class="btn suave" href="index.html?demo=1">Ver mi tienda</a></header>
+<div class="saludo" id="saludo"></div>
+<main id="main"></main>
+<footer class="firma"><small>Panel desarrollado como demostración por</small><img src="img/gea.png" alt="GEA Consultora"><small>Las existencias y recetas son ficticias y se guardan solo en este teléfono.</small></footer>
+<div id="aviso" role="status"></div>
+<nav class="tabs" id="tabs"></nav>
 <script src="menu.js"></script><script src="demo.js"></script>
 <script>
-const TABS=["Pedidos","Inventario","Caja","Clientes","Menú"], FLUJO=["Nuevo","En preparación","En camino","Entregado"];
-let S=leer(), tab="Pedidos", msg="";
+const ICONOS={Inicio:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',Pedidos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+Inventario:'<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>',Clientes:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',"Menú":'<path d="M5 4h14v16H5zM9 9h6M9 13h6"/>'};
+const GAJOS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15M4.5 12h15M6.700 6.700l10.600 10.600M17.300 6.700L6.700 17.300"/></svg>';
+const FLUJO=["Nuevo","En preparación","En camino","Entregado"], ACCION=["Empezar a preparar","Enviar con repartidor","Marcar como entregado"];
+const PORTADA={Inicio:"Así va su negocio hoy",Pedidos:"Sus pedidos",Inventario:"Su inventario",Clientes:"Su club de clientes","Menú":"Su menú"};
+let S=leer(), tab="Inicio", filtro="Activos", porCancelar=0, tAviso;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const total=o=>o.items.reduce((s,i)=>s+i.p*i.q,0);
 const num=n=>Math.round(n*100)/100;
+const foto=n=>(MENU.find(m=>m.n===n)||{f:"logo"}).f;
 const bajos=()=>Object.keys(INSUMOS_BASE).filter(k=>S.stock[k]<=INSUMOS_BASE[k][3]);
+const activos=()=>S.pedidos.filter(o=>FLUJO.indexOf(o.estado)>=0&&o.estado!=="Entregado");
+const esHoy=o=>new Date(o.fecha).toDateString()===new Date().toDateString();
 const consumo=o=>{const c={};for(const i of o.items)for(const k in RECETAS[i.n]||{})c[k]=num((c[k]||0)+RECETAS[i.n][k]*i.q);return c};
-const cotizar=o=>o.items.some(i=>!i.p)?" + por cotizar":"";
-// Los insumos se descuentan una sola vez, al pasar a preparación
+const precio=m=>S.menu[m.n]&&S.menu[m.n].p!==undefined?S.menu[m.n].p:m.p;
+function aviso(t){const a=$("aviso");a.textContent=t;a.classList.add("ver");clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove("ver"),2600)}
+function fin(t){guardar(S);draw();if(t)aviso(t)}
+function ir(t){tab=t;porCancelar=0;draw();scrollTo(0,0)}
+// Los insumos se descuentan una sola vez, al empezar a preparar
 function descontar(o){
  const c=consumo(o), falta=Object.keys(c).filter(k=>S.stock[k]<c[k]);
- if(falta.length){msg="No hay suficiente: "+falta.map(k=>INSUMOS_BASE[k][0]).join(", ");return false}
+ if(falta.length){aviso("Falta "+falta.map(k=>INSUMOS_BASE[k][0]).join(", ")+". Registre la compra en Inventario.");return false}
  for(const k in c)S.stock[k]=num(S.stock[k]-c[k]);
  return true;
 }
-function avanzar(id){const o=S.pedidos.find(x=>x.id===id);
- if(o.estado==="Nuevo"&&!descontar(o))return fin();
- o.estado=FLUJO[FLUJO.indexOf(o.estado)+1];fin()}
-function cancelar(id){S.pedidos.find(x=>x.id===id).estado="Cancelado";fin()}
-function mostrador(){const m=MENU[$("pm").value];
- const o={id:S.next,nombre:"Mostrador",tel:"",dir:"",estado:"Entregado",fecha:Date.now(),items:[{n:m.n,q:1,p:precio(m)||0}]};
- if(descontar(o)){S.pedidos.push(o);S.next++;msg="Venta registrada: "+m.n}fin()}
-function mover(k,signo){const q=Number($("q-"+k).value);if(!(q>0)){msg="Escriba una cantidad";return fin()}
- if(signo<0){const r=Math.min(q,S.stock[k]);S.stock[k]=num(S.stock[k]-r);S.merma.push({k,q:r});msg="Merma registrada"}
- else{S.stock[k]=num(S.stock[k]+q);msg="Compra registrada"}fin()}
-const precio=m=>S.menu[m.n]&&S.menu[m.n].p!==undefined?S.menu[m.n].p:m.p;
+function avanzar(id){const o=S.pedidos.find(x=>x.id===id), de=o.estado;
+ if(de==="Nuevo"&&!descontar(o))return;
+ o.estado=FLUJO[FLUJO.indexOf(de)+1];
+ fin(de==="Nuevo"?"Pedido #"+id+" en preparación. Insumos descontados.":"Pedido #"+id+": "+o.estado.toLowerCase())}
+function cancelar(id){if(porCancelar!==id){porCancelar=id;return draw()}
+ S.pedidos.find(x=>x.id===id).estado="Cancelado";porCancelar=0;fin("Pedido cancelado")}
+function vender(i){const m=MENU[i], p=precio(m);
+ if(p===null)return aviso("Ponga el precio de "+m.n+" en Menú");
+ const o={id:S.next,nombre:"Mostrador",tel:"",dir:"",estado:"Entregado",fecha:Date.now(),items:[{n:m.n,q:1,p}]};
+ if(descontar(o)){S.pedidos.push(o);S.next++;fin("Venta de Q"+p+" registrada: "+m.n)}}
+function mover(k,signo){const q=Number($("q-"+k).value);if(!(q>0))return aviso("Escriba la cantidad primero");
+ if(signo<0){const r=Math.min(q,S.stock[k]);S.stock[k]=num(S.stock[k]-r);S.merma.push({k,q:r});fin("Merma registrada")}
+ else{S.stock[k]=num(S.stock[k]+q);fin("Compra sumada al inventario")}}
 function cambiar(i,campo,v){const m=MENU[i];S.menu[m.n]=S.menu[m.n]||{};
- if(campo==="p"){if(v===""||!(Number(v)>=0))return fin();S.menu[m.n].p=Number(v)}else S.menu[m.n].off=!S.menu[m.n].off;msg="Menú actualizado";fin()}
-function reiniciar(){S=nuevoEstado();msg="Demostración reiniciada";fin()}
-function fin(){guardar(S);draw()}
+ if(campo==="p"){if(v===""||!(Number(v)>=0))return draw();S.menu[m.n].p=Number(v);fin("Precio guardado")}
+ else{S.menu[m.n].off=!S.menu[m.n].off;fin(S.menu[m.n].off?m.n+": agotado":m.n+": disponible")}}
+function reiniciar(){S=nuevoEstado();fin("Demostración reiniciada")}
 const VISTAS={
-Pedidos:()=>`<div class="card row"><span>Pruebe un pedido como cliente</span><a class="btn" href="index.html?demo=1">Abrir app (demo)</a></div>`+
- [...S.pedidos].reverse().map(o=>`<div class="card"><div class="row"><b>#${o.id} · ${esc(o.nombre)}</b><span class="tag">${o.estado}</span></div>
- <ul>${o.items.map(i=>`<li>${i.q} × ${esc(i.n)}</li>`).join("")}</ul><b>Q${total(o)}${cotizar(o)}</b>
- ${FLUJO.indexOf(o.estado)>=0&&o.estado!=="Entregado"?`<div class="acc"><button onclick="avanzar(${o.id})">Pasar a: ${FLUJO[FLUJO.indexOf(o.estado)+1]}</button>${o.estado==="Nuevo"?`<button class="alt" onclick="cancelar(${o.id})">Cancelar</button>`:""}</div>`:""}</div>`).join(""),
-Inventario:()=>(bajos().length?`<div class="card low"><b>Existencias bajas:</b> ${bajos().map(k=>INSUMOS_BASE[k][0]).join(", ")}</div>`:"")+
- Object.entries(INSUMOS_BASE).map(([k,[n,u,,min]])=>`<div class="card ${S.stock[k]<=min?"low":""}"><div class="row"><b>${n}</b><span>${num(S.stock[k])} ${u} <small>(mín. ${min})</small></span></div>
- <div class="acc"><input type="number" min="0" step="any" id="q-${k}" placeholder="Cant."><button onclick="mover('${k}',1)">+ Compra</button><button class="alt" onclick="mover('${k}',-1)">− Merma</button></div></div>`).join(""),
-Caja:()=>{const hoy=new Date().toDateString(), v=S.pedidos.filter(o=>o.estado==="Entregado"&&new Date(o.fecha).toDateString()===hoy), top={}, uso={}, m={};
+Inicio:()=>{const v=S.pedidos.filter(o=>o.estado==="Entregado"&&esHoy(o)), top={}, venta=v.reduce((s,o)=>s+total(o),0);
  v.forEach(o=>o.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
- S.pedidos.filter(o=>!["Nuevo","Cancelado"].includes(o.estado)&&new Date(o.fecha).toDateString()===hoy).forEach(o=>{const c=consumo(o);for(const k in c)uso[k]=num((uso[k]||0)+c[k])});
- S.merma.forEach(x=>m[x.k]=num((m[x.k]||0)+x.q));
- const lista=(obj,f)=>Object.keys(obj).length?"<ul>"+Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(f).join("")+"</ul>":"<p>Sin registros.</p>";
- return `<div class="card"><h3>Venta de mostrador</h3><div class="acc"><select id="pm">${MENU.map((x,i)=>`<option value="${i}">${x.n}</option>`).join("")}</select><button onclick="mostrador()">Registrar 1</button></div></div>
- <div class="kpi"><div class="card">Vendido hoy<b>Q${v.reduce((s,o)=>s+total(o),0)}</b></div><div class="card">Pedidos entregados<b>${v.length}</b></div></div>
- <div class="card"><h3>Más vendidos</h3>${lista(top,([n,q])=>`<li>${esc(n)}: ${q}</li>`)}</div>
- <div class="card"><h3>Consumo de insumos hoy</h3>${lista(uso,([k,q])=>`<li>${INSUMOS_BASE[k][0]}: ${q} ${INSUMOS_BASE[k][1]}</li>`)}</div>
- <div class="card"><h3>Merma registrada</h3>${lista(m,([k,q])=>`<li>${INSUMOS_BASE[k][0]}: ${q} ${INSUMOS_BASE[k][1]}</li>`)}</div>`},
+ const orden=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5), m={};S.merma.forEach(x=>m[x.k]=num((m[x.k]||0)+x.q));
+ return `<section class="caja hoy">${GAJOS}<span>Vendido hoy</span><b class="slab">Q${venta}</b><div class="datos"><span>Entregados<strong>${v.length}</strong></span><span>En curso<strong>${activos().length}</strong></span></div></section>
+ ${activos().length?`<button class="ancho" onclick="ir('Pedidos')">Atender pedidos (${activos().length})</button>`:""}
+ ${bajos().length?`<section class="caja alerta"><h3>Le toca comprar</h3><p>${bajos().map(k=>INSUMOS_BASE[k][0]).join(", ")}</p><button class="ancho" onclick="ir('Inventario')">Revisar inventario</button></section>`:""}
+ <h2 class="titulo">Vender en mostrador</h2><small>Toque un producto para registrar una venta.</small>
+ <div class="venta">${MENU.map((x,i)=>`<button onclick="vender(${i})"><img src="img/${x.f}.jpg" alt="" loading="lazy">${x.n}</button>`).join("")}</div>
+ <h2 class="titulo">Lo más pedido hoy</h2><section class="caja">${orden.map(([n,q])=>`<div class="entre"><span>${esc(n)}</span><b>${q}</b></div><div class="medidor"><i style="width:${q/orden[0][1]*100}%"></i></div>`).join("")||"Aún no hay ventas hoy."}</section>
+ ${Object.keys(m).length?`<section class="caja"><h3>Merma registrada</h3>${Object.entries(m).map(([k,q])=>`<div class="entre"><span>${INSUMOS_BASE[k][0]}</span><span>${q} ${INSUMOS_BASE[k][1]}</span></div>`).join("")}</section>`:""}`},
+Pedidos:()=>{const lista=(filtro==="Activos"?activos():S.pedidos.filter(o=>o.estado==="Entregado")).slice().reverse();
+ return `<div class="chips">${["Activos","Entregados"].map(f=>`<button class="${f===filtro?"on":""}" onclick="filtro='${f}';draw()">${f}</button>`).join("")}</div>`+
+ (lista.map(o=>{const p=FLUJO.indexOf(o.estado);return `<article class="caja"><div class="entre"><h3>#${o.id} ${esc(o.nombre)}</h3><span class="etq ${p===0?"n":""}">${o.estado}</span></div>
+ ${o.items.map(i=>`<div class="prod"><img src="img/${foto(i.n)}.jpg" alt=""><span>${i.q} × ${esc(i.n)}</span></div>`).join("")}
+ <div class="ruta">${FLUJO.map((f,j)=>`<span class="${j<=p?"si":""}">${f}</span>`).join("")}</div>
+ <div class="entre"><small>${esc(o.dir||"En el local")}</small><h2>Q${total(o)}</h2></div>${o.items.some(i=>!i.p)?"<small>Incluye productos por cotizar.</small>":""}
+ ${p<3?`<button class="ancho" onclick="avanzar(${o.id})">${ACCION[p]}</button>`:""}
+ ${p===0?`<button class="ancho peligro" onclick="cancelar(${o.id})">${porCancelar===o.id?"Toque otra vez para cancelar":"Cancelar pedido"}</button>`:""}</article>`}).join("")||
+ `<section class="caja"><h3>No hay pedidos ${filtro.toLowerCase()}</h3><a class="btn ancho" href="index.html?demo=1">Hacer un pedido de prueba</a></section>`)},
+Inventario:()=>Object.entries(INSUMOS_BASE).sort(([a],[b])=>(S.stock[a]>INSUMOS_BASE[a][3])-(S.stock[b]>INSUMOS_BASE[b][3])).map(([k,[n,u,ini,min]])=>{const baja=S.stock[k]<=min;
+ return `<article class="caja ${baja?"baja":""}"><div class="entre"><h3>${n}</h3><span class="etq ${baja?"b":""}">${baja?"Comprar":"Bien"}</span></div>
+ <div class="medidor"><i style="width:${Math.min(100,S.stock[k]/ini*100)}%"></i></div><small>Quedan ${num(S.stock[k])} ${u}. Mínimo ${min}.</small>
+ <div class="acc"><input type="number" inputmode="decimal" min="0" step="any" id="q-${k}" placeholder="Cant." aria-label="Cantidad de ${n}"><button onclick="mover('${k}',1)">Compra</button><button class="peligro" onclick="mover('${k}',-1)">Merma</button></div></article>`}).join(""),
 Clientes:()=>{const c={};S.pedidos.filter(o=>o.tel&&o.estado==="Entregado").forEach(o=>{const x=c[o.tel]=c[o.tel]||{n:o.nombre,k:0,q:0};x.k++;x.q+=total(o)});
- return `<div class="card">Club de clientes: 1 sello por pedido entregado, premio al llegar a 10.</div>`+(Object.entries(c).map(([t,x])=>`<div class="card"><div class="row"><b>${esc(x.n)}</b><span>${esc(t)}</span></div><p>${"🍋".repeat(x.k%10)||"🎁 ¡Premio!"}</p><small>${x.k} pedido(s) · Q${x.q}</small></div>`).join("")||`<div class="card">Aún no hay pedidos entregados.</div>`)},
-"Menú":()=>MENU.map((m,i)=>{const off=S.menu[m.n]&&S.menu[m.n].off;return `<div class="card"><div class="row"><b>${m.n}</b><span class="tag">${off?"Agotado":"Disponible"}</span></div>
- <div class="acc">Q <input type="number" min="0" value="${precio(m)??""}" onchange="cambiar(${i},'p',this.value)"><button class="alt" onclick="cambiar(${i},'off')">${off?"Activar":"Marcar agotado"}</button></div></div>`}).join("")+`<div class="card"><button class="alt" onclick="reiniciar()">Reiniciar demostración</button></div>`
+ return Object.entries(c).map(([t,x])=>{const sellos=x.k%10||10;return `<article class="caja"><div class="entre"><h3>${esc(x.n)}</h3><small>${esc(t)}</small></div>
+ <div class="sellos" aria-label="${sellos} de 10 sellos">${Array.from({length:10},(_,i)=>`<i class="${i<sellos?"si":""}">${i<sellos?GAJOS:""}</i>`).join("")}</div>
+ <small>${sellos===10?"¡Premio ganado!":"Le faltan "+(10-sellos)+" para su premio."} Ha comprado Q${x.q}.</small></article>`}).join("")||`<section class="caja">Cuando entregue un pedido, el cliente aparece aquí con su primer sello.</section>`},
+"Menú":()=>MENU.map((m,i)=>{const off=S.menu[m.n]&&S.menu[m.n].off;return `<article class="caja"><div class="prod" style="margin:0"><img src="img/${m.f}.jpg" alt=""><h3>${m.n}</h3></div>
+ <div class="entre" style="margin-top:8px"><label class="entre">Q <input type="number" inputmode="decimal" min="0" value="${precio(m)??""}" placeholder="Precio" style="width:100px;margin:0" onchange="cambiar(${i},'p',this.value)"></label>
+ <button class="interruptor ${off?"peligro":"suave"}" onclick="cambiar(${i},'off')" aria-pressed="${!!off}">${off?"Agotado":"Disponible"}</button></div></article>`}).join("")+`<button class="ancho suave" onclick="reiniciar()">Reiniciar demostración</button>`
 };
 function draw(){
- $("nav").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" onclick="tab='${t}';msg='';draw()">${t}${t==="Inventario"&&bajos().length?" ⚠️"+bajos().length:""}</button>`).join("");
- $("main").innerHTML=(msg?`<div class="card"><b>${esc(msg)}</b></div>`:"")+VISTAS[tab]();
+ const h=new Date().getHours();
+ $("saludo").innerHTML=`${tab==="Inicio"?`<p>${h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches"}</p>`:""}<h1>${PORTADA[tab]}</h1>`;
+ const globo={Pedidos:activos().length,Inventario:bajos().length};
+ $("tabs").innerHTML=Object.keys(ICONOS).map(t=>`<button class="${t===tab?"on":""}" onclick="ir('${t}')" ${t===tab?'aria-current="page"':""}><svg viewBox="0 0 24 24">${ICONOS[t]}</svg>${t}${globo[t]?`<em>${globo[t]}</em>`:""}</button>`).join("");
+ $("main").innerHTML=VISTAS[tab]();
 }
 window.addEventListener("pageshow",()=>{S=leer();draw()});
 guardar(S);draw();
